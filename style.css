@@ -298,10 +298,14 @@ body {
   font-weight: 700;
   letter-spacing: .04em;
   color: #f3efe6;
+  text-decoration: none;
   box-shadow: 0 2px 0 var(--tile-shadow);
+  transition: transform .08s ease, box-shadow .08s ease, border-color .15s ease;
   user-select: none;
 }
 
+.apriamov-badge:hover { border-color: #e2b86b; }
+.apriamov-badge:active { transform: translateY(2px); box-shadow: 0 0 0 var(--tile-shadow); }
 .apriamov-badge .brand-dot { color: #e2b86b; }
 
 @media (max-width: 780px) {
