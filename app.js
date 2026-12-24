@@ -192,8 +192,7 @@
       ledBooting = true;
       $("statusBadge").innerHTML = `BOOTING // TICK-3D<i class="led booting"></i>`;
       setTimeout(() => {
-        const w = window.open(GAME_URL, "_blank", "noopener,noreferrer");
-        if (!w) window.location.href = GAME_URL;
+        window.open(GAME_URL, "_blank", "noopener,noreferrer");
       }, 650);
       setTimeout(() => {
         ledBooting = false;
