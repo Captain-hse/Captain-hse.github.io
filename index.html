@@ -30,16 +30,7 @@
       <p class="hero-bio" id="heroBio"></p>
       <div class="oled-footer">
         <span id="location">МОСКВА / MSK (UTC+3)</span>
-        <span class="oled-right">
-          <span id="clock">00:00:00</span>
-          <a class="easter-egg" id="easterEgg" href="https://captain-hse.github.io/tick/" target="_blank" rel="noopener noreferrer" title="3D // ?" aria-label="Secret 3D Tic-Tac-Toe">
-            <svg width="11" height="11" viewBox="0 0 11 11" fill="currentColor" aria-hidden="true">
-              <circle cx="1.5" cy="1.5" r="1.1"/><circle cx="5.5" cy="1.5" r="1.1"/><circle cx="9.5" cy="1.5" r="1.1"/>
-              <circle cx="1.5" cy="5.5" r="1.1"/><circle cx="5.5" cy="5.5" r="1.1"/><circle cx="9.5" cy="5.5" r="1.1"/>
-              <circle cx="1.5" cy="9.5" r="1.1"/><circle cx="5.5" cy="9.5" r="1.1"/><circle cx="9.5" cy="9.5" r="1.1"/>
-            </svg>
-          </a>
-        </span>
+        <span id="clock">00:00:00</span>
       </div>
     </section>
 
@@ -63,12 +54,18 @@
     </section>
 
     <!-- Стек технологий -->
-    <section class="tile span-5">
+    <section class="tile span-5 tile-stack">
       <div class="label">
         <span id="stackLabel">СТЕК И НАПРАВЛЕНИЯ</span>
         <span id="stackBadge">12 МОДУЛЕЙ</span>
       </div>
       <div class="btn-row" id="stack"></div>
+      <div class="secret-launch" id="secretLaunch" hidden>
+        <a class="key accent sm" href="https://captain-hse.github.io/tick/" target="_blank" rel="noopener noreferrer">PLAY 3D // TICK ↗</a>
+      </div>
+      <a class="screw-btn" id="screwEgg" href="https://captain-hse.github.io/tick/" target="_blank" rel="noopener noreferrer" title="UNIT // 3D" aria-label="Hardware screw">
+        <span class="screw-slot"></span>
+      </a>
     </section>
   </main>
 

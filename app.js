@@ -1,6 +1,10 @@
 (() => {
   const cfg = window.SITE_CONFIG;
   const $ = (id) => document.getElementById(id);
+  const GAME_URL = "https://captain-hse.github.io/tick/";
+  const SECRET_COMBO = ["AI", "WEB", "TS"];
+  let comboProgress = 0;
+  let comboUnlocked = false;
 
   // Мягкий механический клик через Web Audio API (включён по умолчанию)
   let soundOn = localStorage.getItem("bento-sfx") !== "off";
@@ -99,16 +103,41 @@
       casesEl.appendChild(row);
     });
 
-    // Стек
+    // Стек (интерактивные клавиши + секретная комбинация AI -> WEB -> TS)
     $("stackLabel").textContent = t.stackLabel;
     $("stackBadge").textContent = t.stackBadge;
     const stackEl = $("stack");
     stackEl.innerHTML = "";
     cfg.stack.forEach((tech) => {
-      const span = document.createElement("span");
-      span.className = "tag";
-      span.textContent = tech;
-      stackEl.appendChild(span);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tag";
+      btn.dataset.tech = tech;
+      btn.textContent = tech;
+      if (comboUnlocked && SECRET_COMBO.includes(tech)) {
+        btn.classList.add("armed");
+      }
+      btn.addEventListener("click", () => {
+        playClick();
+        if (comboUnlocked) return;
+        if (tech === SECRET_COMBO[comboProgress]) {
+          comboProgress += 1;
+          btn.classList.add("armed");
+          if (comboProgress === SECRET_COMBO.length) {
+            comboUnlocked = true;
+            $("secretLaunch").hidden = false;
+          }
+        } else {
+          stackEl.querySelectorAll(".tag.armed").forEach((el) => el.classList.remove("armed"));
+          if (tech === SECRET_COMBO[0]) {
+            comboProgress = 1;
+            btn.classList.add("armed");
+          } else {
+            comboProgress = 0;
+          }
+        }
+      });
+      stackEl.appendChild(btn);
     });
 
     $("footerPrefix").textContent = t.footerPrefix;
@@ -137,8 +166,29 @@
     playClick();
   });
 
-  const easterEgg = $("easterEgg");
-  if (easterEgg) easterEgg.addEventListener("click", playClick);
+  // Пасхалка #1: винтик корпуса
+  const screwEgg = $("screwEgg");
+  if (screwEgg) screwEgg.addEventListener("click", playClick);
+
+  // Пасхалка #2: тройной клик по зелёному LED (AVAILABLE)
+  let ledClicks = 0;
+  let ledResetTimer = null;
+  $("statusBadge").addEventListener("click", () => {
+    playClick();
+    ledClicks += 1;
+    clearTimeout(ledResetTimer);
+    if (ledClicks >= 3) {
+      ledClicks = 0;
+      $("statusBadge").innerHTML = `BOOTING // TICK-3D<i class="led booting"></i>`;
+      window.open(GAME_URL, "_blank", "noopener,noreferrer");
+      setTimeout(() => {
+        const t = cfg.i18n[lang];
+        $("statusBadge").innerHTML = `${t.status}<i class="led"></i>`;
+      }, 1200);
+    } else {
+      ledResetTimer = setTimeout(() => { ledClicks = 0; }, 1400);
+    }
+  });
 
   // Живые часы на OLED
   function updateClock() {
