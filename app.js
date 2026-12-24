@@ -11,19 +11,36 @@
   let audioCtx = null;
   function playClick() {
     if (!soundOn) return;
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(620, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.03);
-    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.03);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.032);
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    const trigger = () => {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(620, now);
+      osc.frequency.exponentialRampToValueAtTime(140, now + 0.032);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.035);
+    };
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().then(trigger).catch(() => {});
+    } else {
+      trigger();
+    }
   }
+
+  // Единый мгновенный клик на pointerdown для всех интерактивных элементов
+  document.addEventListener("pointerdown", (e) => {
+    const target = e.target.closest("button, a, #statusBadge");
+    if (!target || target.id === "soundBtn") return;
+    playClick();
+  });
 
   // Состояние темы и языка
   let lang = localStorage.getItem("bento-lang") || cfg.defaultLang || "ru";
@@ -80,7 +97,6 @@
       a.target = l.url.startsWith("http") ? "_blank" : "_self";
       a.rel = "noopener noreferrer";
       a.textContent = `${l.label[lang]} ↗`;
-      a.addEventListener("click", playClick);
       linksEl.appendChild(a);
     });
 
@@ -118,7 +134,6 @@
         btn.classList.add("armed");
       }
       btn.addEventListener("click", () => {
-        playClick();
         if (comboUnlocked) return;
         if (tech === SECRET_COMBO[comboProgress]) {
           comboProgress += 1;
@@ -148,7 +163,6 @@
     lang = lang === "ru" ? "en" : "ru";
     localStorage.setItem("bento-lang", lang);
     render();
-    playClick();
   });
 
   $("themeBtn").addEventListener("click", () => {
@@ -156,25 +170,19 @@
     document.documentElement.dataset.theme = next;
     localStorage.setItem("bento-theme", next);
     updateThemeBtn();
-    playClick();
   });
 
   $("soundBtn").addEventListener("click", () => {
     soundOn = !soundOn;
     localStorage.setItem("bento-sfx", soundOn ? "on" : "off");
     updateSoundBtn();
-    playClick();
+    if (soundOn) playClick();
   });
-
-  // Пасхалка #1: винтик корпуса
-  const screwEgg = $("screwEgg");
-  if (screwEgg) screwEgg.addEventListener("click", playClick);
 
   // Пасхалка #2: тройной клик по зелёному LED (AVAILABLE)
   let ledClicks = 0;
   let ledResetTimer = null;
   $("statusBadge").addEventListener("click", () => {
-    playClick();
     ledClicks += 1;
     clearTimeout(ledResetTimer);
     if (ledClicks >= 3) {
