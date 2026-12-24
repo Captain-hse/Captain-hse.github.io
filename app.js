@@ -137,6 +137,9 @@
     playClick();
   });
 
+  const easterEgg = $("easterEgg");
+  if (easterEgg) easterEgg.addEventListener("click", playClick);
+
   // Живые часы на OLED
   function updateClock() {
     const now = new Date();
