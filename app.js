@@ -182,17 +182,24 @@
   // Пасхалка #2: тройной клик по зелёному LED (AVAILABLE)
   let ledClicks = 0;
   let ledResetTimer = null;
+  let ledBooting = false;
   $("statusBadge").addEventListener("click", () => {
+    if (ledBooting) return;
     ledClicks += 1;
     clearTimeout(ledResetTimer);
     if (ledClicks >= 3) {
       ledClicks = 0;
+      ledBooting = true;
       $("statusBadge").innerHTML = `BOOTING // TICK-3D<i class="led booting"></i>`;
-      window.open(GAME_URL, "_blank", "noopener,noreferrer");
       setTimeout(() => {
+        const w = window.open(GAME_URL, "_blank", "noopener,noreferrer");
+        if (!w) window.location.href = GAME_URL;
+      }, 650);
+      setTimeout(() => {
+        ledBooting = false;
         const t = cfg.i18n[lang];
         $("statusBadge").innerHTML = `${t.status}<i class="led"></i>`;
-      }, 1200);
+      }, 1500);
     } else {
       ledResetTimer = setTimeout(() => { ledClicks = 0; }, 1400);
     }
