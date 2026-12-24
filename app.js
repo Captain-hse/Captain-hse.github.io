@@ -2,9 +2,12 @@
   const cfg = window.SITE_CONFIG;
   const $ = (id) => document.getElementById(id);
   const GAME_URL = "https://captain-hse.github.io/tick/";
-  const SECRET_COMBO = ["AI", "WEB", "TS"];
-  let comboProgress = 0;
-  let comboUnlocked = false;
+  const TICK_COMBO = ["AI", "WEB", "TS"];
+  const CHESS_COMBO = ["C#", "Go", "Rust"];
+  let tickProgress = 0;
+  let tickUnlocked = false;
+  let chessProgress = 0;
+  let chessUnlocked = false;
 
   // Мягкий механический клик через Web Audio API (включён по умолчанию)
   let soundOn = localStorage.getItem("bento-sfx") !== "off";
@@ -119,7 +122,7 @@
       casesEl.appendChild(row);
     });
 
-    // Стек (интерактивные клавиши + секретная комбинация AI -> WEB -> TS)
+    // Стек (интерактивные клавиши + секретные комбинации: AI->WEB->TS и C#->Go->Rust)
     $("stackLabel").textContent = t.stackLabel;
     $("stackBadge").textContent = t.stackBadge;
     const stackEl = $("stack");
@@ -130,25 +133,46 @@
       btn.className = "tag";
       btn.dataset.tech = tech;
       btn.textContent = tech;
-      if (comboUnlocked && SECRET_COMBO.includes(tech)) {
-        btn.classList.add("armed");
-      }
+      if (tickUnlocked && TICK_COMBO.includes(tech)) btn.classList.add("armed");
+      if (chessUnlocked && CHESS_COMBO.includes(tech)) btn.classList.add("armed-neon");
       btn.addEventListener("click", () => {
-        if (comboUnlocked) return;
-        if (tech === SECRET_COMBO[comboProgress]) {
-          comboProgress += 1;
-          btn.classList.add("armed");
-          if (comboProgress === SECRET_COMBO.length) {
-            comboUnlocked = true;
-            $("secretLaunch").hidden = false;
-          }
-        } else {
-          stackEl.querySelectorAll(".tag.armed").forEach((el) => el.classList.remove("armed"));
-          if (tech === SECRET_COMBO[0]) {
-            comboProgress = 1;
+        if (!tickUnlocked) {
+          if (tech === TICK_COMBO[tickProgress]) {
+            tickProgress += 1;
             btn.classList.add("armed");
+            if (tickProgress === TICK_COMBO.length) {
+              tickUnlocked = true;
+              $("secretLaunch").hidden = false;
+              $("secretTickBtn").hidden = false;
+            }
           } else {
-            comboProgress = 0;
+            stackEl.querySelectorAll(".tag.armed").forEach((el) => el.classList.remove("armed"));
+            if (tech === TICK_COMBO[0]) {
+              tickProgress = 1;
+              btn.classList.add("armed");
+            } else {
+              tickProgress = 0;
+            }
+          }
+        }
+
+        if (!chessUnlocked) {
+          if (tech === CHESS_COMBO[chessProgress]) {
+            chessProgress += 1;
+            btn.classList.add("armed-neon");
+            if (chessProgress === CHESS_COMBO.length) {
+              chessUnlocked = true;
+              $("secretLaunch").hidden = false;
+              $("secretChessBtn").hidden = false;
+            }
+          } else {
+            stackEl.querySelectorAll(".tag.armed-neon").forEach((el) => el.classList.remove("armed-neon"));
+            if (tech === CHESS_COMBO[0]) {
+              chessProgress = 1;
+              btn.classList.add("armed-neon");
+            } else {
+              chessProgress = 0;
+            }
           }
         }
       });

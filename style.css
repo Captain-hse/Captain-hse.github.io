@@ -47,6 +47,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
 
 body {
   background: var(--chassis);
@@ -239,6 +240,14 @@ body {
 }
 .key.accent:active { box-shadow: 0 0 0 var(--accent-shadow); }
 
+.key.neon {
+  background: #0ea5e9;
+  color: #fff;
+  border-color: #0284c7;
+  box-shadow: 0 3px 0 #0369a1;
+}
+.key.neon:active { box-shadow: 0 0 0 #0369a1; }
+
 .key.sm { padding: 6px 11px; font-size: 11px; border-radius: 8px; }
 
 .proj-list { display: flex; flex-direction: column; }
@@ -274,7 +283,8 @@ body {
   border: 1px solid var(--tile-border);
 }
 
-.tile-stack {
+.tile-stack,
+.tile-cases {
   position: relative;
 }
 
@@ -296,6 +306,13 @@ body {
 .tag.armed {
   border-color: var(--accent);
   color: var(--accent);
+}
+.tag.armed-neon {
+  border-color: #38bdf8;
+  color: #0284c7;
+}
+[data-theme="dark"] .tag.armed-neon {
+  color: #38bdf8;
 }
 
 .secret-launch {
@@ -343,6 +360,16 @@ body {
 
 .screw-btn:hover .screw-slot {
   background: var(--accent);
+}
+
+.screw-neon:hover {
+  border-color: #38bdf8;
+  transform: rotate(-45deg);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+}
+
+.screw-neon:hover .screw-slot {
+  background: #38bdf8;
 }
 
 .foot {
